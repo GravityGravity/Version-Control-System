@@ -7,10 +7,12 @@
 
 const fs = require('node:fs');
 const readline = require('node:readline/promises');
-let allRepos = null; //
+let allRepos = null; //Store all Repository from repos.JSON
 let repoData = null;
 
-allRepos = JSON.parse(fs.readFileSync('repos.JSON', 'utf-8'));
+
+allRepos = JSON.parse(fs.readFileSync('repos.JSON', 'utf-8')); //Convert repos.JSON into objects
+
 /**
  * DESC: Command selection switch case:
  * 
@@ -28,7 +30,7 @@ async function repoHandle(cmd, selectedRepo) {
             return getRepo(selectedRepo);
 
         case 'create':
-            return createRepo(selectedRepo);
+            return createRepo();
             // return '\u001b[32mRepo Created:\"' + selectedRepo + '\"✓\u001b[0m'
 
         case 'list':
@@ -47,10 +49,8 @@ async function repoHandle(cmd, selectedRepo) {
  * @description Creates a new repo and appends it to the JSON repo list
  * @param {string} name 
  */
-async function createRepo (newRepoName) {
-
-    if(getRepo(newRepoName) === undefined) {
-        
+async function createRepo () {
+ 
         const rl = readline.createInterface({
 
         input: process.stdin,
@@ -59,34 +59,38 @@ async function createRepo (newRepoName) {
 
         });
 
-        let path = await rl.question('  PLEASE INPUT PATH: ');
-        rl.close();
+        let newRepoName = await rl.question('  PLEASE INPUT NEW REPOSITORY NAME: ');
+
+        if (getRepo(newRepoName) === undefined) {
+
+            let path = await rl.question('  PLEASE INPUT PATH: ');
+            rl.close();
 
 
         
-        newRepo = {
+            newRepo = {
 
-            name: newRepoName,
-            dateCreated: (new Intl.DateTimeFormat("en-US").format(new Date())),
-            Path: path, 
-            Versions: []
+                name: newRepoName,
+                dateCreated: (new Intl.DateTimeFormat("en-US").format(new Date())),
+                Path: path, 
+                Versions: []
 
-                }
+            }
 
-        console.log(newRepo);
+            console.log(newRepo);
 
-        allRepos.push(newRepo);
-        saveRepoJson()
+            allRepos.push(newRepo);
+            saveRepoJson()
 
-        console.log(`++Added new Repository: ${newRepoName} to list\n`);
-        console.log(allRepos);
+            console.log(`++Added new Repository: ${newRepoName} to list\n`);
+            console.log(allRepos);
         
 
-    } else {
+        } else {
 
-        console.log(`   \x1b[31mERROR!! Repository Name '${newRepoName} already taken\u001b[0m\n`);
+            console.log(`   \x1b[31mERROR!! Repository Name '${newRepoName} already taken\u001b[0m\n`);
 
-    }
+        }
 
 }
 
@@ -154,6 +158,10 @@ function getRepo (repoName) {
     return repo;
 }
 
+/**
+ * DESC: Save all repository objects with var allRepos into repos.JSON
+ * 
+ */
 function saveRepoJson() {
 
     let JSONallrepos = JSON.stringify(allRepos, null, "\t");

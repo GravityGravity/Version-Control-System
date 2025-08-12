@@ -8,9 +8,8 @@ const fs = require('node:fs');
 const readline = require('node:readline/promises');
 const pth = require('node:path');
 const { getRepo, saveRepoJson, allRepos } = require('./macroRepoHandler.js');
-const { listenerCount } = require('node:process');
 
-async function versHandler (cmd, repo) {
+async function commitHandler (cmd, repo) {
 
     mainRepo = repo;
 
